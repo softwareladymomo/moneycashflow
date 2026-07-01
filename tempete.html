@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MoneyFlow · Daily Finance Tracker</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: #1a2a3a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0, 20, 30, 0.12), 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 90vh;
+        }
+
+        /* ========== HEADER ========== */
+        .app-header {
+            padding: 24px 36px;
+            background: linear-gradient(135deg, #0b2b3b 0%, #1a4b5c 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .app-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .app-header .logo i {
+            font-size: 2rem;
+            color: #7fc1d0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .header-date {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-date i {
+            color: #7fc1d0;
+        }
+
+        /* Language Selector */
+        .lang-selector {
+            position: relative;
+            display: inline-block;
+        }
+
+        .lang-selector select {
+            padding: 8px 16px 8px 40px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(8px);
+            transition: 0.15s;
+            min-width: 130px;
+        }
+
+        .lang-selector select:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .lang-selector select option {
+            background: #0b2b3b;
+            color: white;
+            padding: 8px;
+        }
+
+        .lang-selector .lang-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            pointer-events: none;
+            color: #7fc1d0;
+        }
+
+        .lang-selector::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+        }
+
+        /* ========== NAVIGATION TABS ========== */
+        .nav-tabs {
+            display: flex;
+            background: #f8fafc;
+            padding: 0 36px;
+            border-bottom: 2px solid #eef2f6;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #5a7a8a;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: #1a4b5c;
+            background: #f0f5f8;
+        }
+
+        .nav-tab.active {
+            color: #0b2b3b;
+            border-bottom-color: #2a7f8f;
+            background: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .nav-tab i {
+            font-size: 1.1rem;
+        }
+
+        /* ========== PAGES ========== */
+        .page {
+            display: none;
+            padding: 30px 36px 36px;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== PAGE 1: DASHBOARD ========== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px 22px;
+            border-radius: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid #ecf2f6;
+            transition: 0.15s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 20, 30, 0.06);
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #7a9aaa;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0b2b3b;
+        }
+
+        .stat-card .value.positive { color: #1d8b6e; }
+        .stat-card .value.negative { color: #c44a5a; }
+
+        .stat-card .sub {
+            font-size: 0.8rem;
+            color: #8aacba;
+            margin-top: 4px;
+        }
+
+        .stat-card .icon-bg {
+            float: right;
+            font-size: 2rem;
+            opacity: 0.15;
+        }
+
+        .daily-summary {
+            background: #f9fcfe;
+            border-radius: 24px;
+            padding: 20px 24px;
+            border: 1px solid #e6eef3;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .daily-summary .date-range {
+            font-weight: 600;
+            color: #1a4b5c;
+            font-size: 1.05rem;
+        }
+
+        .daily-summary .net {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        /* ========== PAGE 2: TRANSACTIONS ========== */
+        .transactions-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .transactions-toolbar .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .transactions-toolbar .search-box input {
+            width: 100%;
+            padding: 12px 18px 12px 44px;
+            border-radius: 60px;
+            border: 1px solid #dce6ec;
+            font-size: 0.95rem;
+            background: white;
+            outline: none;
+            transition: 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .transactions-toolbar .search-box input:focus {
+            border-color: #4f9faf;
+            box-shadow: 0 0 0 3px rgba(79, 159, 175, 0.12);
+        }
+
+        .transactions-toolbar .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8aacba;
+        }
+
+        .transactions-toolbar .filter-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .transactions-toolbar .filter-group select,
+        .transactions-toolbar .filter-group button {
+            padding: 10px 18px;
+            border-radius: 60px;
+            border: 1px solid #dce6ec;
+            background: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: 0.15s;
+            color: #1a3a4a;
+        }
+
+        .transactions-toolbar .filter-group select:focus {
+            outline: none;
+            border-color: #4f9faf;
+        }
+
+        .transactions-toolbar .filter-group button {
+            background: #0b2b3b;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+        }
+
+        .transactions-toolbar .filter-group button:hover {
+            background: #1a4b5c;
+        }
+
+        .tx-table-wrap {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #ecf2f6;
+            overflow: hidden;
+            overflow-x: auto;
+        }
+
+        .tx-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .tx-table th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #7a9aaa;
+            background: #f8fafc;
+            font-weight: 600;
+            border-bottom: 1px solid #e6eef3;
+        }
+
+        .tx-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f0f5f8;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        .tx-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tx-table .category-badge {
+            background: #e6f0f4;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #17505f;
+            display: inline-block;
+        }
+
+        .tx-table .amount.income { color: #1d8b6e; font-weight: 600; }
+        .tx-table .amount.expense { color: #c44a5a; font-weight: 600; }
+
+        .tx-table .delete-btn {
+            background: transparent;
+            border: none;
+            color: #b8ccd6;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 30px;
+            transition: 0.1s;
+            font-size: 1rem;
+        }
+
+        .tx-table .delete-btn:hover {
+            color: #c44a5a;
+            background: #fce8ec;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #8aacba;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            opacity: 0.3;
+            margin-bottom: 12px;
+        }
+
+        /* ========== PAGE 3: ADD TRANSACTION ========== */
+        .add-form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 36px 40px;
+            border-radius: 32px;
+            border: 1px solid #ecf2f6;
+        }
+
+        .add-form-container h2 {
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            color: #0b2b3b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #3a6b7a;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 1px solid #dce6ec;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: 0.15s;
+            background: #fafcfe;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #4f9faf;
+            box-shadow: 0 0 0 4px rgba(79, 159, 175, 0.1);
+            background: white;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .form-row-duo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0b2b3b, #1a4b5c);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.01);
+            box-shadow: 0 8px 24px rgba(11, 43, 59, 0.25);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .app-header { padding: 18px 20px; flex-direction: column; align-items: stretch; }
+            .app-header .logo { font-size: 1.3rem; }
+            .header-date { justify-content: center; }
+            .header-right { justify-content: center; }
+            .lang-selector select { min-width: 100px; }
+            .nav-tabs { padding: 0 16px; }
+            .nav-tab { padding: 14px 14px; font-size: 0.85rem; }
+            .page { padding: 20px 16px; }
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stat-card .value { font-size: 1.5rem; }
+            .add-form-container { padding: 24px 20px; }
+            .form-row-duo { grid-template-columns: 1fr; }
+            .transactions-toolbar { flex-direction: column; align-items: stretch; }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 14px 16px; }
+            .stat-card .value { font-size: 1.3rem; }
+        }
+
+        /* RTL Support for Arabic */
+        .app-container.rtl {
+            direction: rtl;
+        }
+        .app-container.rtl .stat-card .icon-bg {
+            float: left;
+        }
+        .app-container.rtl .nav-tab i {
+            margin: 0 0 0 8px;
+        }
+        .app-container.rtl .lang-selector select {
+            padding: 8px 40px 8px 16px;
+        }
+        .app-container.rtl .lang-selector .lang-icon {
+            left: auto;
+            right: 14px;
+        }
+        .app-container.rtl .lang-selector::after {
+            right: auto;
+            left: 14px;
+        }
+        .app-container.rtl .transactions-toolbar .search-box input {
+            padding: 12px 44px 12px 18px;
+        }
+        .app-container.rtl .transactions-toolbar .search-box i {
+            left: auto;
+            right: 16px;
+        }
+        .app-container.rtl .daily-summary .net {
+            text-align: left;
+        }
+
+        /* Tanzanian Shilling currency symbol styling */
+        .currency-symbol {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+        <div class="logo">
+            <i class="fas fa-coins"></i>
+            <span data-i18n="appName">MoneyFlow</span>
+            <span style="font-size:0.8rem;font-weight:400;opacity:0.7;margin-left:4px;" data-i18n="daily">daily</span>
+        </div>
+        <div class="header-right">
+            <div class="header-date">
+                <i class="fas fa-calendar-day"></i>
+                <span id="currentDate"></span>
+            </div>
+            <div class="lang-selector">
+                <span class="lang-icon">🌐</span>
+                <select id="languageSelect">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="sw">🇹🇿 Kiswahili</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-page="dashboard">
+            <i class="fas fa-chart-pie"></i> <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button class="nav-tab" data-page="transactions">
+            <i class="fas fa-list-ul"></i> <span data-i18n="navTransactions">Transactions</span>
+        </button>
+        <button class="nav-tab" data-page="add">
+            <i class="fas fa-plus-circle"></i> <span data-i18n="navAdd">Add Entry</span>
+        </button>
+    </nav>
+
+    <!-- ============================================= -->
+    <!-- PAGE 1: DASHBOARD -->
+    <!-- ============================================= -->
+    <section class="page active" id="page-dashboard">
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="icon-bg"><i class="fas fa-wallet"></i></div>
+                <div class="label" data-i18n="balance">Balance</div>
+                <div class="value" id="dashBalance">TSh 0.00</div>
+                <div class="sub" data-i18n="current">current</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-bg"><i class="fas fa-arrow-up" style="color:#1d8b6e;"></i></div>
+                <div class="label" data-i18n="totalIncome">Total Income</div>
+                <div class="value positive" id="dashIncome">TSh 0.00</div>
+                <div class="sub" data-i18n="allTime">all time</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-bg"><i class="fas fa-arrow-down" style="color:#c44a5a;"></i></div>
+                <div class="label" data-i18n="totalExpenses">Total Expenses</div>
+                <div class="value negative" id="dashExpense">TSh 0.00</div>
+                <div class="sub" data-i18n="allTime">all time</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-bg"><i class="fas fa-receipt"></i></div>
+                <div class="label" data-i18n="transactions">Transactions</div>
+                <div class="value" id="dashCount">0</div>
+                <div class="sub" data-i18n="totalEntries">total entries</div>
+            </div>
+        </div>
+
+        <!-- Daily Summary -->
+        <div class="daily-summary">
+            <div>
+                <div class="date-range"><i class="fas fa-calendar-alt"></i> <span data-i18n="todaysActivity">Today's Activity</span></div>
+                <div style="font-size:0.9rem;color:#5a7a8a;margin-top:4px;">
+                    <span id="todayIncome"><span data-i18n="incomeLabel">Income</span>: TSh 0.00</span> &nbsp;·&nbsp;
+                    <span id="todayExpense"><span data-i18n="expensesLabel">Expenses</span>: TSh 0.00</span>
+                </div>
+            </div>
+            <div>
+                <span style="font-weight:500;color:#5a7a8a;" data-i18n="netToday">Net today</span>
+                <span class="net" id="todayNet">TSh 0.00</span>
+            </div>
+        </div>
+
+        <!-- Last 5 transactions -->
+        <div style="background:white;border-radius:24px;border:1px solid #ecf2f6;padding:20px 24px;">
+            <h4 style="margin-bottom:16px;color:#1a4b5c;display:flex;align-items:center;gap:8px;">
+                <i class="fas fa-clock"></i> <span data-i18n="recentActivity">Recent Activity</span>
+            </h4>
+            <div id="recentList">
+                <div class="empty-state"><i class="fas fa-inbox"></i><br/><span data-i18n="noTransactions">No transactions yet</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- PAGE 2: TRANSACTIONS -->
+    <!-- ============================================= -->
+    <section class="page" id="page-transactions">
+        <div class="transactions-toolbar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search transactions..." data-i18n-placeholder="searchPlaceholder" />
+            </div>
+            <div class="filter-group">
+                <select id="filterType">
+                    <option value="all" data-i18n="allTypes">All Types</option>
+                    <option value="income" data-i18n="incomeLabel">Income</option>
+                    <option value="expense" data-i18n="expensesLabel">Expenses</option>
+                </select>
+                <select id="filterCategory">
+                    <option value="all" data-i18n="allCategories">All Categories</option>
+                    <option value="Food" data-i18n="catFood">Food</option>
+                    <option value="Transport" data-i18n="catTransport">Transport</option>
+                    <option value="Shopping" data-i18n="catShopping">Shopping</option>
+                    <option value="Salary" data-i18n="catSalary">Salary</option>
+                    <option value="Rent" data-i18n="catRent">Rent</option>
+                    <option value="Other" data-i18n="catOther">Other</option>
+                </select>
+                <button id="clearFiltersBtn"><i class="fas fa-undo"></i> <span data-i18n="reset">Reset</span></button>
+            </div>
+        </div>
+
+        <div class="tx-table-wrap">
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="date">Date</th>
+                        <th data-i18n="description">Description</th>
+                        <th data-i18n="category">Category</th>
+                        <th data-i18n="type">Type</th>
+                        <th style="text-align:right;" data-i18n="amount">Amount</th>
+                        <th style="width:40px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="txTableBody">
+                    <!-- dynamic -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- PAGE 3: ADD ENTRY -->
+    <!-- ============================================= -->
+    <section class="page" id="page-add">
+        <div class="add-form-container">
+            <h2><i class="fas fa-pen-fancy" style="color:#2a7f8f;"></i> <span data-i18n="addNewEntry">Add New Entry</span></h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label><i class="far fa-pen"></i> <span data-i18n="descriptionRequired">Description *</span></label>
+                    <input type="text" id="addDesc" placeholder="e.g. Freelance work, Groceries..." data-i18n-placeholder="descPlaceholder" required />
+                </div>
+
+                <div class="form-row-duo">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> <span data-i18n="category">Category</span></label>
+                        <select id="addCategory">
+                            <option value="Food" data-i18n="catFood">🍕 Food</option>
+                            <option value="Transport" data-i18n="catTransport">🚗 Transport</option>
+                            <option value="Shopping" data-i18n="catShopping">🛍️ Shopping</option>
+                            <option value="Salary" data-i18n="catSalary">💰 Salary</option>
+                            <option value="Rent" data-i18n="catRent">🏠 Rent</option>
+                            <option value="Other" data-i18n="catOther">📌 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> <span data-i18n="amountRequired">Amount (TSh) *</span></label>
+                        <input type="number" id="addAmount" placeholder="0.00" step="0.01" min="0.01" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-arrow-right-arrow-left"></i> <span data-i18n="type">Type</span></label>
+                    <select id="addType">
+                        <option value="income" data-i18n="incomeLabel">Income</option>
+                        <option value="expense" data-i18n="expensesLabel">Expense</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="far fa-calendar-alt"></i> <span data-i18n="dateOptional">Date (optional)</span></label>
+                    <input type="date" id="addDate" />
+                </div>
+
+                <div class="form-group">
+                    <label><i class="far fa-comment"></i> <span data-i18n="noteOptional">Note (optional)</span></label>
+                    <textarea id="addNote" placeholder="Add a note..." data-i18n-placeholder="notePlaceholder"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> <span data-i18n="saveTransaction">Save Transaction</span>
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<script>
+    // ============================================================
+    // MONEYFLOW - Full Application Logic with i18n
+    // ============================================================
+
+    (function() {
+        // ---------- TRANSLATIONS ----------
+        const translations = {
+            en: {
+                appName: 'MoneyFlow',
+                daily: 'daily',
+                navDashboard: 'Dashboard',
+                navTransactions: 'Transactions',
+                navAdd: 'Add Entry',
+                balance: 'Balance',
+                current: 'current',
+                totalIncome: 'Total Income',
+                totalExpenses: 'Total Expenses',
+                allTime: 'all time',
+                transactions: 'Transactions',
+                totalEntries: 'total entries',
+                todaysActivity: "Today's Activity",
+                incomeLabel: 'Income',
+                expensesLabel: 'Expenses',
+                netToday: 'Net today',
+                recentActivity: 'Recent Activity',
+                noTransactions: 'No transactions yet',
+                searchPlaceholder: 'Search transactions...',
+                allTypes: 'All Types',
+                allCategories: 'All Categories',
+                catFood: 'Food',
+                catTransport: 'Transport',
+                catShopping: 'Shopping',
+                catSalary: 'Salary',
+                catRent: 'Rent',
+                catOther: 'Other',
+                reset: 'Reset',
+                date: 'Date',
+                description: 'Description',
+                category: 'Category',
+                type: 'Type',
+                amount: 'Amount',
+                addNewEntry: 'Add New Entry',
+                descriptionRequired: 'Description *',
+                descPlaceholder: 'e.g. Freelance work, Groceries...',
+                amountRequired: 'Amount (TSh) *',
+                dateOptional: 'Date (optional)',
+                noteOptional: 'Note (optional)',
+                notePlaceholder: 'Add a note...',
+                saveTransaction: 'Save Transaction',
+                deleteConfirm: 'Delete this transaction?',
+                clearConfirm: 'Delete ALL transactions?',
+                enterDescription: 'Please enter a description.',
+                positiveAmount: 'Amount must be a positive number.',
+                noMatching: 'No matching transactions',
+                today: 'Today',
+                income: 'Income',
+                expense: 'Expense',
+            },
+            es: {
+                appName: 'MoneyFlow',
+                daily: 'diario',
+                navDashboard: 'Panel',
+                navTransactions: 'Transacciones',
+                navAdd: 'Agregar',
+                balance: 'Saldo',
+                current: 'actual',
+                totalIncome: 'Ingresos Totales',
+                totalExpenses: 'Gastos Totales',
+                allTime: 'siempre',
+                transactions: 'Transacciones',
+                totalEntries: 'total entradas',
+                todaysActivity: 'Actividad de Hoy',
+                incomeLabel: 'Ingresos',
+                expensesLabel: 'Gastos',
+                netToday: 'Neto hoy',
+                recentActivity: 'Actividad Reciente',
+                noTransactions: 'Sin transacciones aún',
+                searchPlaceholder: 'Buscar transacciones...',
+                allTypes: 'Todos los Tipos',
+                allCategories: 'Todas las Categorías',
+                catFood: 'Comida',
+                catTransport: 'Transporte',
+                catShopping: 'Compras',
+                catSalary: 'Salario',
+                catRent: 'Alquiler',
+                catOther: 'Otro',
+                reset: 'Reiniciar',
+                date: 'Fecha',
+                description: 'Descripción',
+                category: 'Categoría',
+                type: 'Tipo',
+                amount: 'Monto',
+                addNewEntry: 'Agregar Nueva Entrada',
+                descriptionRequired: 'Descripción *',
+                descPlaceholder: 'ej. Trabajo freelance, Compras...',
+                amountRequired: 'Monto (TSh) *',
+                dateOptional: 'Fecha (opcional)',
+                noteOptional: 'Nota (opcional)',
+                notePlaceholder: 'Agregar una nota...',
+                saveTransaction: 'Guardar Transacción',
+                deleteConfirm: '¿Eliminar esta transacción?',
+                clearConfirm: '¿Eliminar TODAS las transacciones?',
+                enterDescription: 'Por favor ingrese una descripción.',
+                positiveAmount: 'El monto debe ser un número positivo.',
+                noMatching: 'No hay transacciones que coincidan',
+                today: 'Hoy',
+                income: 'Ingreso',
+                expense: 'Gasto',
+            },
+            fr: {
+                appName: 'MoneyFlow',
+                daily: 'quotidien',
+                navDashboard: 'Tableau de bord',
+                navTransactions: 'Transactions',
+                navAdd: 'Ajouter',
+                balance: 'Solde',
+                current: 'actuel',
+                totalIncome: 'Revenus Totaux',
+                totalExpenses: 'Dépenses Totales',
+                allTime: 'toujours',
+                transactions: 'Transactions',
+                totalEntries: 'total entrées',
+                todaysActivity: "Activité d'Aujourd'hui",
+                incomeLabel: 'Revenus',
+                expensesLabel: 'Dépenses',
+                netToday: 'Net aujourd\'hui',
+                recentActivity: 'Activité Récente',
+                noTransactions: 'Aucune transaction',
+                searchPlaceholder: 'Rechercher des transactions...',
+                allTypes: 'Tous les Types',
+                allCategories: 'Toutes les Catégories',
+                catFood: 'Nourriture',
+                catTransport: 'Transport',
+                catShopping: 'Shopping',
+                catSalary: 'Salaire',
+                catRent: 'Loyer',
+                catOther: 'Autre',
+                reset: 'Réinitialiser',
+                date: 'Date',
+                description: 'Description',
+                category: 'Catégorie',
+                type: 'Type',
+                amount: 'Montant',
+                addNewEntry: 'Ajouter une Entrée',
+                descriptionRequired: 'Description *',
+                descPlaceholder: 'ex. Travail freelance, Courses...',
+                amountRequired: 'Montant (TSh) *',
+                dateOptional: 'Date (optionnelle)',
+                noteOptional: 'Note (optionnelle)',
+                notePlaceholder: 'Ajouter une note...',
+                saveTransaction: 'Enregistrer',
+                deleteConfirm: 'Supprimer cette transaction ?',
+                clearConfirm: 'Supprimer TOUTES les transactions ?',
+                enterDescription: 'Veuillez entrer une description.',
+                positiveAmount: 'Le montant doit être un nombre positif.',
+                noMatching: 'Aucune transaction correspondante',
+                today: 'Aujourd\'hui',
+                income: 'Revenu',
+                expense: 'Dépense',
+            },
+            sw: {
+                appName: 'MoneyFlow',
+                daily: 'kila siku',
+                navDashboard: 'Dashibodi',
+                navTransactions: 'Shughuli',
+                navAdd: 'Ongeza Ingizo',
+                balance: 'Salio',
+                current: 'sasa',
+                totalIncome: 'Jumla ya Mapato',
+                totalExpenses: 'Jumla ya Matumizi',
+                allTime: 'muda wote',
+                transactions: 'Shughuli',
+                totalEntries: 'jumla ya ingizo',
+                todaysActivity: 'Shughuli za Leo',
+                incomeLabel: 'Mapato',
+                expensesLabel: 'Matumizi',
+                netToday: 'Jumla ya leo',
+                recentActivity: 'Shughuli za Hivi Karibuni',
+                noTransactions: 'Hakuna shughuli bado',
+                searchPlaceholder: 'Tafuta shughuli...',
+                allTypes: 'Aina Zote',
+                allCategories: 'Kategoria Zote',
+                catFood: 'Chakula',
+                catTransport: 'Usafiri',
+                catShopping: 'Manunuzi',
+                catSalary: 'Mshahara',
+                catRent: 'Kodi',
+                catOther: 'Nyingine',
+                reset: 'Weka Upya',
+                date: 'Tarehe',
+                description: 'Maelezo',
+                category: 'Kategoria',
+                type: 'Aina',
+                amount: 'Kiasi',
+                addNewEntry: 'Ongeza Ingizo Jipya',
+                descriptionRequired: 'Maelezo *',
+                descPlaceholder: 'mfano. Kazi ya kujitegemea, Manunuzi...',
+                amountRequired: 'Kiasi (TSh) *',
+                dateOptional: 'Tarehe (hiari)',
+                noteOptional: 'Maelezo (hiari)',
+                notePlaceholder: 'Andika maelezo...',
+                saveTransaction: 'Hifadhi Shughuli',
+                deleteConfirm: 'Je, unataka kufuta shughuli hii?',
+                clearConfirm: 'Je, unataka kufuta shughuli ZOTE?',
+                enterDescription: 'Tafadhali ingiza maelezo.',
+                positiveAmount: 'Kiasi lazima kiwe namba chanya.',
+                noMatching: 'Hakuna shughuli zinazolingana',
+                today: 'Leo',
+                income: 'Mapato',
+                expense: 'Matumizi',
+            },
+            ar: {
+                appName: 'MoneyFlow',
+                daily: 'يومي',
+                navDashboard: 'لوحة التحكم',
+                navTransactions: 'المعاملات',
+                navAdd: 'إضافة',
+                balance: 'الرصيد',
+                current: 'الحالي',
+                totalIncome: 'إجمالي الدخل',
+                totalExpenses: 'إجمالي المصروفات',
+                allTime: 'كل الوقت',
+                transactions: 'المعاملات',
+                totalEntries: 'إجمالي الإدخالات',
+                todaysActivity: 'نشاط اليوم',
+                incomeLabel: 'الدخل',
+                expensesLabel: 'المصروفات',
+                netToday: 'صافي اليوم',
+                recentActivity: 'النشاط الأخير',
+                noTransactions: 'لا توجد معاملات بعد',
+                searchPlaceholder: 'البحث عن معاملات...',
+                allTypes: 'جميع الأنواع',
+                allCategories: 'جميع الفئات',
+                catFood: 'طعام',
+                catTransport: 'مواصلات',
+                catShopping: 'تسوق',
+                catSalary: 'راتب',
+                catRent: 'إيجار',
+                catOther: 'أخرى',
+                reset: 'إعادة تعيين',
+                date: 'التاريخ',
+                description: 'الوصف',
+                category: 'الفئة',
+                type: 'النوع',
+                amount: 'المبلغ',
+                addNewEntry: 'إضافة إدخال جديد',
+                descriptionRequired: 'الوصف *',
+                descPlaceholder: 'مثال: عمل حر، مشتريات...',
+                amountRequired: 'المبلغ (TSh) *',
+                dateOptional: 'التاريخ (اختياري)',
+                noteOptional: 'ملاحظة (اختياري)',
+                notePlaceholder: 'أضف ملاحظة...',
+                saveTransaction: 'حفظ المعاملة',
+                deleteConfirm: 'هل تريد حذف هذه المعاملة؟',
+                clearConfirm: 'هل تريد حذف جميع المعاملات؟',
+                enterDescription: 'الرجاء إدخال وصف.',
+                positiveAmount: 'يجب أن يكون المبلغ رقمًا موجبًا.',
+                noMatching: 'لا توجد معاملات مطابقة',
+                today: 'اليوم',
+                income: 'دخل',
+                expense: 'مصروف',
+            }
+        };
+
+        let currentLang = 'en';
+
+        // ---------- STATE ----------
+        let transactions = [];
+        let nextId = 1;
+
+        // ---------- DOM REFS ----------
+        const appContainer = document.getElementById('appContainer');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const pages = {
+            dashboard: document.getElementById('page-dashboard'),
+            transactions: document.getElementById('page-transactions'),
+            add: document.getElementById('page-add'),
+        };
+
+        const dashBalance = document.getElementById('dashBalance');
+        const dashIncome = document.getElementById('dashIncome');
+        const dashExpense = document.getElementById('dashExpense');
+        const dashCount = document.getElementById('dashCount');
+        const todayIncome = document.getElementById('todayIncome');
+        const todayExpense = document.getElementById('todayExpense');
+        const todayNet = document.getElementById('todayNet');
+        const recentList = document.getElementById('recentList');
+
+        const txTableBody = document.getElementById('txTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const filterType = document.getElementById('filterType');
+        const filterCategory = document.getElementById('filterCategory');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+
+        const addForm = document.getElementById('addForm');
+        const addDesc = document.getElementById('addDesc');
+        const addCategory = document.getElementById('addCategory');
+        const addAmount = document.getElementById('addAmount');
+        const addType = document.getElementById('addType');
+        const addDate = document.getElementById('addDate');
+        const addNote = document.getElementById('addNote');
+
+        const langSelect = document.getElementById('languageSelect');
+
+        // ---------- I18N HELPERS ----------
+        function t(key) {
+            return translations[currentLang]?.[key] || translations.en[key] || key;
+        }
+
+        function translatePage() {
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            // Update placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+
+            // Update select options that have data-i18n
+            document.querySelectorAll('select option[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            // RTL for Arabic
+            if (currentLang === 'ar') {
+                appContainer.classList.add('rtl');
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';
+            } else {
+                appContainer.classList.remove('rtl');
+                document.documentElement.lang = currentLang;
+                document.documentElement.dir = 'ltr';
+            }
+
+            // Re-render dynamic content to update labels
+            renderAll();
+        }
+
+        // ---------- HELPERS ----------
+        function formatCurrency(value) {
+            return 'TSh ' + Number(value).toFixed(2);
+        }
+
+        function getToday() {
+            const d = new Date();
+            return d.toISOString().split('T')[0];
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString(currentLang === 'ar' ? 'ar' : 'en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        function isToday(dateStr) {
+            return dateStr === getToday();
+        }
+
+        function getCategoryIcon(cat) {
+            const icons = {
+                'Food': '🍕',
+                'Transport': '🚗',
+                'Shopping': '🛍️',
+                'Salary': '💰',
+                'Rent': '🏠',
+                'Other': '📌'
+            };
+            return icons[cat] || '📌';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ---------- CORE: CRUD ----------
+        function addTransaction(description, category, amount, type, date, note) {
+            if (!description.trim()) { alert(t('enterDescription')); return false; }
+            const numAmount = parseFloat(amount);
+            if (isNaN(numAmount) || numAmount <= 0) { alert(t('positiveAmount')); return false; }
+
+            const tx = {
+                id: nextId++,
+                description: description.trim(),
+                category: category || 'Other',
+                amount: numAmount,
+                type: type === 'income' ? 'income' : 'expense',
+                date: date || getToday(),
+                note: note ? note.trim() : '',
+                createdAt: new Date().toISOString(),
+            };
+            transactions.push(tx);
+            renderAll();
+            return true;
+        }
+
+        function deleteTransaction(id) {
+            if (confirm(t('deleteConfirm'))) {
+                transactions = transactions.filter(t => t.id !== id);
+                renderAll();
+            }
+        }
+
+        function clearAllTransactions() {
+            if (transactions.length === 0) return;
+            if (confirm(t('clearConfirm'))) {
+                transactions = [];
+                renderAll();
+            }
+        }
+
+        // ---------- FILTERING ----------
+        function getFilteredTransactions() {
+            let filtered = [...transactions];
+            const search = searchInput.value.toLowerCase().trim();
+            const type = filterType.value;
+            const cat = filterCategory.value;
+
+            if (search) {
+                filtered = filtered.filter(t =>
+                    t.description.toLowerCase().includes(search) ||
+                    t.category.toLowerCase().includes(search) ||
+                    (t.note && t.note.toLowerCase().includes(search))
+                );
+            }
+            if (type !== 'all') {
+                filtered = filtered.filter(t => t.type === type);
+            }
+            if (cat !== 'all') {
+                filtered = filtered.filter(t => t.category === cat);
+            }
+            return filtered;
+        }
+
+        // ---------- RENDER ----------
+        function renderAll() {
+            const sorted = [...transactions].sort((a, b) => {
+                if (a.date !== b.date) return b.date.localeCompare(a.date);
+                return b.id - a.id;
+            });
+
+            const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const balance = totalIncome - totalExpense;
+
+            // ---- Dashboard ----
+            dashBalance.textContent = formatCurrency(balance);
+            dashBalance.className = 'value' + (balance < 0 ? ' negative' : '');
+            dashIncome.textContent = formatCurrency(totalIncome);
+            dashExpense.textContent = formatCurrency(totalExpense);
+            dashCount.textContent = transactions.length;
+
+            const todayStr = getToday();
+            const todayTxs = transactions.filter(t => t.date === todayStr);
+            const todayInc = todayTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const todayExp = todayTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            todayIncome.innerHTML = `<span data-i18n="incomeLabel">${t('incomeLabel')}</span>: ${formatCurrency(todayInc)}`;
+            todayExpense.innerHTML = `<span data-i18n="expensesLabel">${t('expensesLabel')}</span>: ${formatCurrency(todayExp)}`;
+            const todayNetVal = todayInc - todayExp;
+            todayNet.textContent = formatCurrency(todayNetVal);
+            todayNet.style.color = todayNetVal < 0 ? '#c44a5a' : '#1d8b6e';
+
+            const recent = sorted.slice(0, 5);
+            if (recent.length === 0) {
+                recentList.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i><br/><span data-i18n="noTransactions">${t('noTransactions')}</span></div>`;
+            } else {
+                recentList.innerHTML = recent.map(tx => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f5f8;">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span style="font-size:1.2rem;">${getCategoryIcon(tx.category)}</span>
+                            <div>
+                                <div style="font-weight:500;">${escapeHtml(tx.description)}</div>
+                                <div style="font-size:0.8rem;color:#7a9aaa;">${formatDate(tx.date)} · ${tx.category}</div>
+                            </div>
+                        </div>
+                        <span style="font-weight:600;color:${tx.type === 'income' ? '#1d8b6e' : '#c44a5a'};">
+                            ${tx.type === 'income' ? '+' : '−'} ${Math.abs(tx.amount).toFixed(2)}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            // ---- Transactions Table ----
+            const filtered = getFilteredTransactions();
+            if (filtered.length === 0) {
+                txTableBody.innerHTML = `
+                    <tr><td colspan="6">
+                        <div class="empty-state"><i class="fas fa-search"></i><br/>${t('noMatching')}</div>
+                    </td></tr>
+                `;
+            } else {
+                txTableBody.innerHTML = filtered.map(tx => `
+                    <tr>
+                        <td>${formatDate(tx.date)}</td>
+                        <td><strong>${escapeHtml(tx.description)}</strong>${tx.note ? '<br/><span style="font-size:0.75rem;color:#8aacba;">' + escapeHtml(tx.note) + '</span>' : ''}</td>
+                        <td><span class="category-badge">${getCategoryIcon(tx.category)} ${tx.category}</span></td>
+                        <td><span style="text-transform:capitalize;font-weight:500;">${t(tx.type === 'income' ? 'income' : 'expense')}</span></td>
+                        <td style="text-align:right;" class="amount ${tx.type}">
+                            ${tx.type === 'income' ? '+' : '−'} ${Math.abs(tx.amount).toFixed(2)}
+                        </td>
+                        <td><button class="delete-btn" data-id="${tx.id}"><i class="fas fa-times"></i></button></td>
+                    </tr>
+                `).join('');
+
+                txTableBody.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'), 10);
+                        deleteTransaction(id);
+                    });
+                });
+            }
+
+            // Update any data-i18n attributes that might have been dynamically added
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                if (!el.closest('.transaction-item')) { // avoid re-translating dynamic items
+                    const key = el.getAttribute('data-i18n');
+                    el.textContent = t(key);
+                }
+            });
+        }
+
+        // ---------- NAVIGATION ----------
+        function switchPage(pageId) {
+            navTabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.page === pageId);
+            });
+            Object.keys(pages).forEach(key => {
+                pages[key].classList.toggle('active', key === pageId);
+            });
+        }
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchPage(this.dataset.page);
+            });
+        });
+
+        // ---------- EVENT LISTENERS ----------
+        addForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const success = addTransaction(
+                addDesc.value,
+                addCategory.value,
+                addAmount.value,
+                addType.value,
+                addDate.value || undefined,
+                addNote.value
+            );
+            if (success) {
+                addForm.reset();
+                addDate.value = '';
+                switchPage('transactions');
+                navTabs.forEach(t => t.classList.toggle('active', t.dataset.page === 'transactions'));
+                renderAll();
+            }
+        });
+
+        searchInput.addEventListener('input', renderAll);
+        filterType.addEventListener('change', renderAll);
+        filterCategory.addEventListener('change', renderAll);
+
+        clearFiltersBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            filterType.value = 'all';
+            filterCategory.value = 'all';
+            renderAll();
+        });
+
+        // ---------- LANGUAGE ----------
+        langSelect.addEventListener('change', function() {
+            currentLang = this.value;
+            localStorage.setItem('moneyflow-lang', currentLang);
+            translatePage();
+        });
+
+        // ---------- SEED DEMO DATA ----------
+        function seedDemo() {
+            const demos = [
+                { desc: 'Freelance project', cat: 'Salary', amt: 420000, type: 'income', date: '2026-06-28' },
+                { desc: 'Weekly groceries', cat: 'Food', amt: 68500, type: 'expense', date: '2026-06-28' },
+                { desc: 'Coffee & pastry', cat: 'Food', amt: 12750, type: 'expense', date: '2026-06-29' },
+                { desc: 'Taxi ride', cat: 'Transport', amt: 9300, type: 'expense', date: '2026-06-29' },
+                { desc: 'Design gig', cat: 'Salary', amt: 150000, type: 'income', date: '2026-06-30' },
+                { desc: 'New headphones', cat: 'Shopping', amt: 89990, type: 'expense', date: '2026-06-30' },
+                { desc: 'Monthly rent', cat: 'Rent', amt: 850000, type: 'expense', date: '2026-07-01' },
+                { desc: 'Freelance bonus', cat: 'Salary', amt: 200000, type: 'income', date: '2026-07-01' },
+            ];
+            demos.forEach(d => {
+                transactions.push({
+                    id: nextId++,
+                    description: d.desc,
+                    category: d.cat,
+                    amount: d.amt,
+                    type: d.type,
+                    date: d.date,
+                    note: '',
+                    createdAt: new Date().toISOString(),
+                });
+            });
+        }
+
+        // ---------- INIT ----------
+        function init() {
+            // Load saved language
+            const savedLang = localStorage.getItem('moneyflow-lang');
+            if (savedLang && translations[savedLang]) {
+                currentLang = savedLang;
+                langSelect.value = savedLang;
+            }
+
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString(
+                currentLang === 'ar' ? 'ar' : 'en-US', {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                }
+            );
+
+            addDate.value = getToday();
+            seedDemo();
+            translatePage();
+            switchPage('dashboard');
+        }
+
+        init();
+    })();
+</script>
+
+</body>
+</html>
